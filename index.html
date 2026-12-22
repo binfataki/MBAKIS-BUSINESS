@@ -44,7 +44,7 @@ footer{background:#000;color:#bbb;padding:36px 0 100px;text-align:center}
 </style></head><body>
 <header><div class="w"><a href="#haut"><img src="img/logo.webp" alt="Ets MBAKIS BUSINESS"></a><nav><a href="#ciments">Ciments</a><a href="#magasin">Quincaillerie</a><a href="#equipe">Notre équipe</a><a class="b" href="#commande">Commander</a></nav></div><i class="bar"></i></header>
 <main id="haut">
-<div class="hero"><div class="w"><div><h1><span>Le ciment</span><span>qui porte</span><span>vos chantiers.</span></h1><p>Ciment Hima, Simba, Tororo et Yaobai, avec fers, tubes et tuyaux pour avancer vos travaux. Demandez le prix du jour sur WhatsApp.</p><a class="b" href="#commande">Demander un prix</a></div>
+<div class="hero"><div class="w"><div><h1><span>Quincaillerie</span><span>pour tous</span><span>vos chantiers.</span></h1><p>Ciment, fers, tubes, tuyaux, outillage et autres articles pour construire, équiper et réparer. Demandez le prix du jour sur WhatsApp.</p><a class="b" href="#commande">Demander un prix</a></div>
 <figure style="margin:0"><img src="img/stock-hima.webp" alt="Sacs de ciment Hima empilés"></figure></div></div>
 <div class="ruban" aria-hidden="true"><div id="rb"><span>Ciment Hima</span><span>Ciment Simba</span><span>Ciment Tororo</span><span>Ciment Yaobai</span><span>Fers et tubes</span><span>Tuyaux</span><span>Outillage</span></div></div>
 <section id="ciments"><div class="w"><h2>Choisissez votre ciment</h2><div class="filtres"><button type="button" data-f="" aria-pressed="true">Tous</button><button type="button" data-f="Hima" aria-pressed="false">Hima</button><button type="button" data-f="Simba" aria-pressed="false">Simba</button><button type="button" data-f="Tororo" aria-pressed="false">Tororo</button><button type="button" data-f="Yaobai" aria-pressed="false">Yaobai</button></div><div class="grille">
@@ -81,15 +81,26 @@ document.querySelectorAll('[data-c]').forEach(a=>a.onclick=()=>p.value=a.dataset
 document.querySelectorAll('.mur img').forEach(i=>i.onclick=()=>{d.firstChild.src=i.src;d.firstChild.alt=i.alt;d.showModal()});
 const F=document.querySelectorAll('[data-f]');F.forEach(b=>b.onclick=()=>{F.forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.prod').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.m!==b.dataset.f)});
 f.onsubmit=e=>{e.preventDefault();location.href='https://wa.me/243999258559?text='+encodeURIComponent(`Bonjour MBAKIS BUSINESS, je voudrais : ${p.value}\nQuantité : ${q.value}\nLieu : ${l.value}\nQuel est le prix et la disponibilité ?`)};
-</script><style>.vitrine{overflow:hidden;overflow:clip}.grille.defile{display:flex;gap:0;width:max-content;animation:file 50s linear infinite}.defile .prod{width:260px;flex:none;margin-right:20px}.defile:hover,.defile:focus-within,.defile:active{animation-play-state:paused}.grille:not(.defile) [aria-hidden]{display:none}</style>
+</script><style>.grille .prod{background:transparent}.vitrine{overflow:hidden;overflow:clip}.grille.defile{display:flex;gap:0;width:max-content}.defile .prod{width:260px;flex:none;margin-right:20px}.vitrine.actif{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.grille:not(.defile) [aria-hidden]{display:none}</style>
 <script>
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
 const g=document.querySelector('.grille'),v=document.createElement('div');v.className='vitrine';g.before(v);v.append(g);
 [...g.children].forEach(c=>{const k=c.cloneNode(true),a=k.querySelector('[data-c]');k.setAttribute('aria-hidden','true');a.tabIndex=-1;a.onclick=()=>p.value=a.dataset.c;g.append(k)});
-g.querySelectorAll('img').forEach(i=>i.loading='eager');
-const maj=()=>{const n=g.querySelectorAll('.prod:not([aria-hidden]):not([hidden])').length;g.style.animationDuration=n*4.5+'s';g.classList.toggle('defile',n*280-20>v.clientWidth)};
-document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{g.classList.remove('defile');g.offsetWidth;maj()}));
+g.querySelectorAll('img').forEach(i=>{i.loading='eager';i.draggable=false});
+let x=0,demi=0,avant=0,presse=false,glisse=false,survol=false,departX=0,departY=0,departPos=0;
+const poser=()=>{if(demi){x=((x%demi)+demi)%demi;g.style.transform=`translateX(${-x}px)`}};
+const maj=()=>{const n=g.querySelectorAll('.prod:not([aria-hidden]):not([hidden])').length,on=n*280-20>v.clientWidth;g.classList.toggle('defile',on);v.classList.toggle('actif',on);demi=on?n*280:0;if(on)poser();else{x=0;g.style.transform=''}};
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{x=0;maj()}));
+v.addEventListener('pointerdown',e=>{if(e.button)return;presse=true;glisse=false;departX=e.clientX;departY=e.clientY;departPos=x});
+addEventListener('pointermove',e=>{if(!presse||!demi)return;const dx=e.clientX-departX;if(!glisse&&Math.abs(dx)>6&&Math.abs(dx)>Math.abs(e.clientY-departY))glisse=true;if(glisse){x=departPos-dx;poser()}});
+const lacher=()=>{presse=false;setTimeout(()=>glisse=false)};
+addEventListener('pointerup',lacher);addEventListener('pointercancel',lacher);
+v.addEventListener('click',e=>{if(glisse){e.preventDefault();e.stopPropagation()}},true);
+v.addEventListener('wheel',e=>{if(demi&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();x+=e.deltaX;poser()}},{passive:false});
+v.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')survol=true});
+v.addEventListener('pointerleave',()=>survol=false);
 addEventListener('resize',maj);maj();
+requestAnimationFrame(function pas(t){const d=Math.min(t-avant,50);avant=t;if(demi&&!presse&&!survol&&!v.querySelector(':focus-visible')){x+=d*.062;poser()}requestAnimationFrame(pas)});
 }
 </script>
 </body></html>
